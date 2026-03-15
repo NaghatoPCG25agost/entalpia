@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entalpía y Termoquímica</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 950px; margin: 0 auto; padding: 20px; background-color: #fff5f5; }
+        header { background: linear-gradient(135deg, #c53030, #f6e05e); color: white; padding: 25px; text-align: center; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        h2 { color: #c53030; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 0; }
+        .pregunta { margin-bottom: 25px; padding: 15px; border-left: 5px solid #f6ad55; background: #fffaf0; border-radius: 0 8px 8px 0; }
+        .opcion { display: block; margin: 10px 0; padding: 12px; background: #fff; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .opcion:hover { background: #fff5f5; border-color: #feb2b2; }
+        .correcta { background: #c6f6d5 !important; border-color: #38a169 !important; color: #22543d; font-weight: bold; }
+        .incorrecta { background: #fed7d7 !important; border-color: #e53e3e !important; color: #822727; }
+        input[type="text"] { padding: 10px; border: 2px solid #ddd; border-radius: 6px; width: 160px; text-align: center; font-weight: bold; }
+        button { background: #c53030; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        
+        .score-float { position: fixed; bottom: 20px; right: 20px; background: #2d3748; color: white; padding: 15px 25px; border-radius: 50px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 100; font-weight: bold; }
+        .btn-guia { position: fixed; bottom: 20px; left: 20px; background: #c53030; color: white; padding: 15px 25px; border-radius: 50px; cursor: pointer; z-index: 100; font-weight: bold; border: none; }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); overflow-y: auto; }
+        .modal-content { background-color: #fff; margin: 2% auto; padding: 30px; border-radius: 15px; width: 95%; max-width: 1150px; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 25px; font-size: 35px; font-weight: bold; cursor: pointer; }
+        .grid-guia { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+        .seccion-ayuda { background: #fdfdfd; padding: 20px; border-radius: 12px; border-top: 6px solid #c53030; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .tabla-respuestas { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85em; }
+        .tabla-respuestas th, .tabla-respuestas td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .tabla-respuestas th { background-color: #c53030; color: white; }
+        .formula-box { background: #f7fafc; padding: 15px; border-radius: 8px; text-align: center; margin: 15px 0; border: 1px solid #edf2f7; font-size: 1.1em; }
+        .feedback { margin-top: 8px; font-weight: bold; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="score-float">Aciertos: <span id="puntos">0</span> / 22</div>
+<button class="btn-guia" onclick="abrirGuia()">📖 Guía Completa de Entalpía</button>
+
+<header>
+    <h1>Entalpía y Energía Química</h1>
+    <p>Domina el flujo de calor en las reacciones químicas</p>
+</header>
+
+<div class="card">
+    <h2>I. Conceptos y Termodinámica (1-8)</h2>
+    <div class="pregunta">
+        <p>1. ¿Qué representa la Entalpía ($H$) en un sistema a presión constante?</p>
+        <div class="opcion" onclick="validarClick(this, true)">El contenido de calor</div>
+        <div class="opcion" onclick="validarClick(this, false)">El desorden del sistema</div>
+    </div>
+    <div class="pregunta">
+        <p>2. Si una reacción libera calor al entorno, se clasifica como:</p>
+        <div class="opcion" onclick="validarClick(this, true)">Exotérmica</div>
+        <div class="opcion" onclick="validarClick(this, false)">Endotérmica</div>
+    </div>
+    <div class="pregunta">
+        <p>3. En una reacción endotérmica, el valor de $\Delta H$ es:</p>
+        <div class="opcion" onclick="validarClick(this, true)">Positivo ($>0$)</div>
+        <div class="opcion" onclick="validarClick(this, false)">Negativo ($<0$)</div>
+    </div>
+    <div class="pregunta">
+        <p>4. ¿Cómo se llama la energía mínima necesaria para iniciar una reacción?</p>
+        <div class="opcion" onclick="validarClick(this, true)">Energía de Activación</div>
+        <div class="opcion" onclick="validarClick(this, false)">Entalpía de Formación</div>
+    </div>
+    <div class="pregunta">
+        <p>5. La ley que dice que el calor total de una reacción es igual a la suma de sus etapas es:</p>
+        <div class="opcion" onclick="validarClick(this, true)">Ley de Hess</div>
+        <div class="opcion" onclick="validarClick(this, false)">Ley de Lavoisier</div>
+    </div>
+    <div class="pregunta">
+        <p>6. ¿Cuál es el valor de entalpía de formación de un elemento en su estado estándar (ej: $O_2$ gas)?</p>
+        <div class="opcion" onclick="validarClick(this, true)">Cero (0)</div>
+        <div class="opcion" onclick="validarClick(this, false)">100 kJ/mol</div>
+    </div>
+    <div class="pregunta">
+        <p>7. Si los productos tienen menos energía que los reactivos, la reacción es:</p>
+        <div class="opcion" onclick="validarClick(this, true)">Exotérmica</div>
+        <div class="opcion" onclick="validarClick(this, false)">Endotérmica</div>
+    </div>
+    <div class="pregunta">
+        <p>8. La unidad de medida estándar de la entalpía en el SI es:</p>
+        <div class="opcion" onclick="validarClick(this, true)">Joule (J) o kJ/mol</div>
+        <div class="opcion" onclick="validarClick(this, false)">Grados Celsius (°C)</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>II. Práctica y Análisis (9-22)</h2>
+    <div class="pregunta">
+        <p>9. Fórmula para calcular la variación de entalpía ($\Delta H$):</p>
+        <input type="text" id="p9" placeholder="H productos - ..."> <button onclick="validarTexto('p9', 'h reactivos')">Revisar</button>
+        <p id="f-p9" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>10. Proceso donde el sistema absorbe calor del entorno:</p>
+        <input type="text" id="p10"> <button onclick="validarTexto('p10', 'endotérmico')">Revisar</button>
+        <p id="f-p10" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>11. La entalpía de ________ es el calor liberado al quemar una sustancia:</p>
+        <input type="text" id="p11"> <button onclick="validarTexto('p11', 'combustión')">Revisar</button>
+        <p id="f-p11" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>12. Si una reacción tiene un $\Delta H = -500 \text{ kJ}$, es una reacción:</p>
+        <input type="text" id="p12"> <button onclick="validarTexto('p12', 'exotérmica')">Revisar</button>
+        <p id="f-p12" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>13. Estado de agregación donde la entalpía es mayor para una misma sustancia:</p>
+        <input type="text" id="p13" placeholder="Sólido, líquido o gas"> <button onclick="validarTexto('p13', 'gas')">Revisar</button>
+        <p id="f-p13" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>14. Instrumento de laboratorio utilizado para medir calores de reacción:</p>
+        <input type="text" id="p14"> <button onclick="validarTexto('p14', 'calorímetro')">Revisar</button>
+        <p id="f-p14" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>15. Las condiciones estándar de presión para medir $\Delta H^\circ$ son ________ atm:</p>
+        <input type="text" id="p15" placeholder="Número"> <button onclick="validarTexto('p15', '1')">Revisar</button>
+        <p id="f-p15" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>16. En un diagrama de energía, el punto más alto de la curva es el estado de:</p>
+        <input type="text" id="p16"> <button onclick="validarTexto('p16', 'transición')">Revisar</button>
+        <p id="f-p16" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>17. Si invertimos una ecuación química, el signo de $\Delta H$ debe:</p>
+        <input type="text" id="p17" placeholder="Cambiar o Mantenerse"> <button onclick="validarTexto('p17', 'cambiar')">Revisar</button>
+        <p id="f-p17" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>18. ¿Cómo se llama la entalpía necesaria para separar un mol de un sólido iónico?</p>
+        <input type="text" id="p18" placeholder="Energía de ..."> <button onclick="validarTexto('p18', 'red')">Revisar</button>
+        <p id="f-p18" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>19. Si una reacción es espontánea y exotérmica, el entorno se:</p>
+        <input type="text" id="p19" placeholder="Calienta o Enfría"> <button onclick="validarTexto('p19', 'calienta')">Revisar</button>
+        <p id="f-p19" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>20. Símbolo que acompaña al $\Delta H$ para indicar condiciones estándar:</p>
+        <input type="text" id="p20" placeholder="Ej: un círculo"> <button onclick="validarTexto('p20', 'superíndice')">Revisar</button>
+        <p id="f-p20" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>21. Al romper un enlace químico siempre se ________ energía (Absorbe o Libera):</p>
+        <input type="text" id="p21"> <button onclick="validarTexto('p21', 'absorbe')">Revisar</button>
+        <p id="f-p21" class="feedback"></p>
+    </div>
+    <div class="pregunta">
+        <p>22. La entalpía es una función de ________ (no depende del camino tomado):</p>
+        <input type="text" id="p22"> <button onclick="validarTexto('p22', 'estado')">Revisar</button>
+        <p id="f-p22" class="feedback"></p>
+    </div>
+</div>
+
+<div id="modalGuia" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="cerrarGuia()">&times;</span>
+        <h1 style="text-align: center; color: #c53030;">🔥 Manual Técnico de Entalpía</h1>
+        <hr>
+        
+        <div class="grid-guia">
+            <div class="seccion-ayuda">
+                <h3>1. Definición Matemática</h3>
+                <p>La variación de entalpía se define como la diferencia de energía térmica:</p>
+                <div class="formula-box">
+                    $$\Delta H = H_{\text{productos}} - H_{\text{reactivos}}$$
+                </div>
+                
+                <p>A presión constante, el cambio de entalpía es igual al calor transferido: $q_p = \Delta H$.</p>
+            </div>
+
+            <div class="seccion-ayuda">
+                <h3>2. Clasificación Energética</h3>
+                <p><b>Reacción Exotérmica:</b></p>
+                <div class="formula-box">$$\Delta H < 0 \text{ (Negativo)}$$</div>
+                <p><b>Reacción Endotérmica:</b></p>
+                <div class="formula-box">$$\Delta H > 0 \text{ (Positivo)}$$</div>
+                
+
+
+
+            </div>
+
+            <div class="seccion-ayuda">
+                <h3>3. Estado Estándar ($\Delta H^\circ$)</h3>
+                <p>El símbolo $^\circ$ indica condiciones estándar:</p>
+                <ul>
+                    <li>Presión: $1 \text{ atm}$</li>
+                    <li>Temperatura: $298 \text{ K } (25^\circ\text{C})$</li>
+                    <li>Concentración: $1 \text{ M}$</li>
+                </ul>
+                <p>Para elementos puros como $O_2(g)$ o $C(grafito)$: $$\Delta H_f^\circ = 0$$</p>
+            </div>
+            <div class="seccion-ayuda">
+                <h3>4. Ley de Hess</h3>
+                <p>Si una reacción es la suma de varias etapas:</p>
+                <div class="formula-box">
+                    $$\Delta H_{\text{total}} = \sum \Delta H_{\text{etapas}}$$
+                </div>
+                <p>Es una <b>función de estado</b>, no importa el camino, solo el inicio y el final.</p>
+            </div>
+
+            <div class="seccion-ayuda" style="grid-column: span 2;">
+                <h3>📖 Solucionario Guía</h3>
+                <table class="tabla-respuestas">
+                    <thead>
+                        <tr><th>Concepto</th><th>Símbolo / Valor</th><th>Explicación</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Variación de Entalpía</td><td>$\Delta H$</td><td>El triángulo $\Delta$ significa "cambio" o "diferencia".</td></tr>
+                        <tr><td>Entalpía de Formación</td><td>$\Delta H_f$</td><td>Energía para formar 1 mol de compuesto.</td></tr>
+                        <tr><td>Unidad Estándar</td><td>$\text{kJ/mol}$</td><td>Kilojoules por cada mol de sustancia.</td></tr>
+                        <tr><td>Energía de Activación</td><td>$E_a$</td><td>Barrera de energía para que los reactivos choquen con éxito.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Lógica de validación (Se mantiene igual para no romper la funcionalidad)
+    let aciertos = 0;
+    const contestadas = new Set();
+    function abrirGuia() { document.getElementById('modalGuia').style.display = "block"; }
+    function cerrarGuia() { document.getElementById('modalGuia').style.display = "none"; }
+
+    function validarClick(elemento, esCorrecto) {
+        const parent = elemento.parentNode;
+        if (parent.dataset.contestado === "true") return;
+        if(esCorrecto) {
+            elemento.classList.add('correcta');
+            aciertos++;
+            document.getElementById('puntos').innerText = aciertos;
+            parent.dataset.contestado = "true";
+            elemento.innerHTML += " - ✅";
+        } else {
+            elemento.classList.add('incorrecta');
+            setTimeout(() => { elemento.classList.remove('incorrecta'); }, 800);
+        }
+    }
+
+    function validarTexto(id, respuestaCorrecta) {
+        if (contestadas.has(id)) return;
+        let userVal = document.getElementById(id).value.toLowerCase().trim();
+        let feedback = document.getElementById('f-' + id);
+        feedback.style.display = "block";
+        
+        let normalizada = userVal.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        let correctaNorm = respuestaCorrecta.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        if(normalizada === correctaNorm) {
+            feedback.innerHTML = "¡Correcto! 🔥";
+            feedback.style.color = "#27ae60";
+            aciertos++;
+            document.getElementById('puntos').innerText = aciertos;
+            contestadas.add(id);
+            document.getElementById(id).disabled = true;
+        } else {
+            feedback.innerHTML = "Revisa la teoría.";
+            feedback.style.color = "#e74c3c";
+        }
+    }
+    window.onclick = function(event) { if (event.target == document.getElementById('modalGuia')) cerrarGuia(); }
+</script>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
